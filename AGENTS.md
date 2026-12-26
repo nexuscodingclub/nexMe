@@ -1,3 +1,70 @@
+# AGENTS.md
+
+Rules for any AI agent working in this repository. Read this first, every time.
+
+## Project
+
+**Session Pass Studio** (working name): a web app where organisers create sessions and unlock codes, and attendees use a code to make a shareable post card or completion certificate.
+
+## Read before writing code
+
+1. This file
+2. `docs/project-doc.md`: goals, scope, acceptance criteria
+3. The spec for the current phase in `docs/specs/`
+4. Only what the task touches: `architecture.md`, `data-model.md`, `api-contract.md`, `design-system.md`, `code-quality.md`, `security-privacy.md`, `testing.md`, `operations.md`
+
+If documents disagree: phase spec, then `security-privacy.md`, then `project-doc.md`, then the rest. Report the conflict.
+
+## How to work
+
+- One phase at a time. Never start the next phase without being asked.
+- Before coding, post a short plan: files to add or change, and open questions. Wait for approval.
+- Framework versions move quickly. Check the official docs for the version you install. Do not rely on memory for Next.js, Supabase or Prisma APIs.
+- Ask before adding a dependency. Say what it does, its licence and its size.
+- After each phase, update `docs/progress-tracker.md`. Record real decisions in `docs/decisions.md`.
+- Report only what you actually ran. If a check was not run, say so.
+
+## Non-negotiable rules
+
+1. Every permission and code check happens on the server. The browser is never trusted.
+2. Never expose `SUPABASE_SECRET_KEY`, database URLs or `COOKIE_SECRET` to the client.
+3. Only `server/repositories/` talks to the database.
+4. Every request body, query and route parameter is validated with Zod.
+5. Claiming a card is one database transaction and is safe to repeat.
+6. Never store generated card images or profile photos.
+7. Never log emails, access codes, tokens or cookies.
+8. Card layout is data (`TemplateLayout`), not code per session.
+9. Rate-limit and session state live in the database or signed cookies, never in server memory.
+10. Everything must run on free tiers with no credit card.
+11. Original work only. No copied code, art, posters, fonts or wording. Fonts need an open licence, kept beside the font file.
+12. Accessible and usable at 375px.
+
+## Stop and ask when
+
+- A change needs a new dependency, paid service or schema change outside the phase spec.
+- A spec is impossible, contradictory or unsafe.
+- You need a secret, account or dashboard setting from the operator.
+- You are about to delete data, rewrite history or change an applied migration.
+
+## Commands
+
+```bash
+npm run dev         # local server
+npm run lint        # ESLint
+npm run typecheck   # tsc --noEmit
+npm run test        # unit and integration tests
+npm run test:e2e    # Playwright
+npm run build       # production build
+```
+
+## Definition of done
+
+- Every item in the phase's acceptance check passes.
+- `lint`, `typecheck`, `test` and `build` pass with no errors.
+- No console errors in the browser.
+- Docs match the code.
+- The reply lists what was done, what was not, and what the operator must do.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
