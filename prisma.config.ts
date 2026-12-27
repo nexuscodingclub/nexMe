@@ -14,6 +14,7 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    seed: "pnpm exec tsx prisma/seed.ts",
   },
   datasource: {
     // Migrations require a direct connection; fall back to DATABASE_URL or empty string for `prisma generate`.
