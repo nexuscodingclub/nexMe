@@ -3,6 +3,8 @@ import path from "node:path";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
+import { BUILT_IN_TEMPLATES } from "../lib/render/built-in-templates";
+import { validateTemplateLayoutForType } from "../lib/validation/template-layout";
 
 for (const filename of [".env.local", ".env"]) {
   const fullPath = path.resolve(process.cwd(), filename);
@@ -52,7 +54,7 @@ async function main() {
       },
     });
 
-    const builtInTemplates = [
+    const placeholderTemplates = [
       {
         name: "Placeholder Attending (Gradient)",
         type: "ATTENDING" as const,
@@ -125,7 +127,21 @@ async function main() {
       },
     ];
 
-    for (const tpl of builtInTemplates) {
+    const builtInToSeed = [
+      ...placeholderTemplates,
+      ...BUILT_IN_TEMPLATES.map((tpl) => {
+        const validated = validateTemplateLayoutForType(tpl.layout, tpl.type);
+        return {
+          name: tpl.name,
+          type: tpl.type,
+          width: validated.width,
+          height: validated.height,
+          layout: validated,
+        };
+      }),
+    ];
+
+    for (const tpl of builtInToSeed) {
       const existing = await prisma.template.findFirst({
         where: { orgId: null, name: tpl.name, type: tpl.type },
         select: { id: true },
@@ -163,7 +179,7 @@ async function main() {
     }
 
     console.log(
-      `Seeded organisation "${org.slug}", initial OWNER member, and 2 placeholder templates.`,
+      `Seeded organisation "${org.slug}", initial OWNER member, and ${builtInToSeed.length} built-in templates.`,
     );
   } finally {
     await prisma.$disconnect();

@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
 import { APP_CONFIG } from "@/lib/config/constants";
 import { getServerEnv } from "@/lib/config/env";
 import { AppError } from "@/lib/errors/app-error";
@@ -104,4 +105,25 @@ export function createSignedClaimTicketCookie(
   const env = getServerEnv();
   const token = createClaimTicket(data, env.COOKIE_SECRET);
   return buildClaimTicketCookieHeader(token);
+}
+
+export async function getOptionalClaimTicket(): Promise<ClaimTicketPayload | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(APP_CONFIG.claimTicketCookieName)?.value;
+  if (!token) {
+    return null;
+  }
+  try {
+    return verifyClaimTicket(token, getServerEnv().COOKIE_SECRET);
+  } catch {
+    return null;
+  }
+}
+
+export async function requireClaimTicket(): Promise<ClaimTicketPayload> {
+  const ticket = await getOptionalClaimTicket();
+  if (!ticket) {
+    throw new AppError("TICKET_EXPIRED", "Enter the code again.");
+  }
+  return ticket;
 }

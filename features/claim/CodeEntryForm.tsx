@@ -114,10 +114,10 @@ export function CodeEntryForm({ initialCode = "" }: CodeEntryFormProps) {
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link
-            href="/sign-in?next=/"
+            href="/claim"
             className="flex min-h-[44px] flex-1 items-center justify-center rounded-[var(--radius-control)] bg-primary px-5 py-2 text-base font-medium text-on-primary hover:opacity-90"
           >
-            Continue with LinkedIn
+            Continue to claim
           </Link>
           <button
             type="button"
@@ -130,10 +130,6 @@ export function CodeEntryForm({ initialCode = "" }: CodeEntryFormProps) {
             Use another code
           </button>
         </div>
-
-        <p className="mt-3 text-xs text-muted">
-          Card preview and claiming continue in Phase 5.
-        </p>
       </div>
     );
   }

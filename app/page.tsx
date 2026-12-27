@@ -32,10 +32,17 @@ export default function HomePage({
         </Suspense>
       </div>
 
-      <p className="mt-6 text-sm text-muted">
-        Organiser?{" "}
+      <p className="mt-6 flex flex-wrap items-center justify-center gap-4 text-sm text-muted">
+        <Link href="/my-cards" className="font-medium text-primary underline">
+          My cards
+        </Link>
+        <span aria-hidden="true">·</span>
+        <Link href="/privacy" className="font-medium text-primary underline">
+          Privacy
+        </Link>
+        <span aria-hidden="true">·</span>
         <Link href="/admin" className="font-medium text-primary underline">
-          Open admin area
+          Organiser area
         </Link>
       </p>
     </main>

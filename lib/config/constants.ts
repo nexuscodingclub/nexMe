@@ -13,8 +13,12 @@ export const APP_CONFIG = {
   rateLimits: {
     failedCodeChecksPerIp: 100,
     failedCodeChecksPerUser: 10,
+    claimsAndEditsPerUser: 10,
+    verifyViewsPerIp: 120,
     windowSeconds: 10 * 60,
+    verifyWindowSeconds: 60,
   },
+  maxAvatarBytes: 2_000_000,
   maxBackgroundBytes: 1_000_000,
   maxBackgroundDimensionPx: 4000,
   dbPoolMax: 5,

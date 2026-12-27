@@ -11,6 +11,7 @@ export interface AuthenticatedUser {
   email: string | null;
   emailVerified: boolean;
   fullName: string;
+  avatarUrl: string | null;
 }
 
 export interface AuthenticatedMember {
@@ -38,6 +39,19 @@ function readDisplayName(
   return "Attendee";
 }
 
+function readAvatarUrl(user: {
+  user_metadata?: Record<string, unknown>;
+}): string | null {
+  // Photo URL only — NEVER used for permissions or authorization.
+  const meta = user.user_metadata ?? {};
+  for (const candidate of [meta.picture, meta.avatar_url]) {
+    if (typeof candidate === "string" && candidate.startsWith("https://")) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
 /**
  * Reads and verifies the current user with Supabase Auth (`getUser()`).
  * Never uses `getSession()` for verification.
@@ -62,6 +76,7 @@ export async function getOptionalUser(): Promise<AuthenticatedUser | null> {
     email,
     emailVerified,
     fullName: readDisplayName(user),
+    avatarUrl: readAvatarUrl(user),
   };
 }
 
