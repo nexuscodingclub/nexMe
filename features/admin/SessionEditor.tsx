@@ -417,6 +417,11 @@ export function SessionEditor({
             Status:{" "}
             <strong className="text-ink">{initialSession.status}</strong> ·
             Timezone: {timezone}
+            {initialSession.status !== "PUBLISHED" && (
+              <span className="ml-2 text-danger">
+                (Publish the session before attendees can use its codes)
+              </span>
+            )}
           </p>
         </div>
 
@@ -565,6 +570,7 @@ export function SessionEditor({
       </section>
 
       <CardSection
+        key={`attending-${initialSession.startsAtLocal}-${initialSession.endsAtLocal}`}
         sessionId={initialSession.id}
         sessionStartsAtLocal={initialSession.startsAtLocal}
         sessionEndsAtLocal={initialSession.endsAtLocal}
@@ -575,6 +581,7 @@ export function SessionEditor({
       />
 
       <CardSection
+        key={`completion-${initialSession.startsAtLocal}-${initialSession.endsAtLocal}`}
         sessionId={initialSession.id}
         sessionStartsAtLocal={initialSession.startsAtLocal}
         sessionEndsAtLocal={initialSession.endsAtLocal}

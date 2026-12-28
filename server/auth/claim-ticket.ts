@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { APP_CONFIG } from "@/lib/config/constants";
 import { getServerEnv } from "@/lib/config/env";
@@ -113,6 +114,7 @@ export async function getOptionalClaimTicket(): Promise<ClaimTicketPayload | nul
   if (!token) {
     return null;
   }
+  await io();
   try {
     return verifyClaimTicket(token, getServerEnv().COOKIE_SECRET);
   } catch {
