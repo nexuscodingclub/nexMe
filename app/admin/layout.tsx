@@ -92,6 +92,12 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
           >
             Sessions
           </Link>
+          <Link
+            href="/admin/templates"
+            className="flex min-h-[44px] items-center rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium text-ink hover:bg-bg"
+          >
+            Templates
+          </Link>
           {member.role === "OWNER" && (
             <Link
               href="/admin/team"

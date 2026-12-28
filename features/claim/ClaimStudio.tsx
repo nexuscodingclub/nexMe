@@ -7,6 +7,7 @@ import {
   loadCardFonts,
   loadDecodedImage,
 } from "@/lib/render/assets";
+import { resolveTemplateBackgroundUrl } from "@/lib/render/background-url";
 import {
   canvasToPngBlob,
   makeSafePngFilename,
@@ -154,17 +155,27 @@ export function ClaimStudio({
         "Noto Sans Telugu",
       ]);
 
-      const photoImage = photoSrc ? await loadDecodedImage(photoSrc) : null;
-      const qrCanvas =
+      const [backgroundImage, photoImage, qrCanvas] = await Promise.all([
+        card.layout.background.kind === "image"
+          ? loadDecodedImage(
+              resolveTemplateBackgroundUrl(card.layout.background.path),
+            )
+          : Promise.resolve(null),
+        photoSrc ? loadDecodedImage(photoSrc) : Promise.resolve(null),
         card.type === "COMPLETION"
-          ? await createQrCanvas(
+          ? createQrCanvas(
               `${window.location.origin}/verify/${previewData.verifyId}`,
               320,
             )
-          : null;
+          : Promise.resolve(null),
+      ]);
 
       if (cancelled) return;
-      renderCard(ctx, card.layout, previewData, { photoImage, qrCanvas });
+      renderCard(ctx, card.layout, previewData, {
+        backgroundImage,
+        photoImage,
+        qrCanvas,
+      });
     }
     void draw();
     return () => {

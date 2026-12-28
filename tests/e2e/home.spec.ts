@@ -10,7 +10,7 @@ test("home page renders cleanly with no console errors", async ({ page }) => {
 
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /shareable session cards/i }),
+    page.getByRole("heading", { name: /get your session card/i }),
   ).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });

@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { createQrCanvas, loadCardFonts } from "@/lib/render/assets";
+import {
+  createQrCanvas,
+  loadCardFonts,
+  loadDecodedImage,
+} from "@/lib/render/assets";
+import { resolveTemplateBackgroundUrl } from "@/lib/render/background-url";
 import {
   canvasToPngBlob,
   makeSafePngFilename,
@@ -65,13 +70,19 @@ function MyCardRow({ initial }: { initial: MyCardItem }) {
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error("Canvas unavailable.");
 
-      const qrCanvas =
+      const [backgroundImage, qrCanvas] = await Promise.all([
+        card.layout.background.kind === "image"
+          ? loadDecodedImage(
+              resolveTemplateBackgroundUrl(card.layout.background.path),
+            )
+          : Promise.resolve(null),
         card.cardType === "COMPLETION"
-          ? await createQrCanvas(
+          ? createQrCanvas(
               `${window.location.origin}/verify/${card.verifyId}`,
               320,
             )
-          : null;
+          : Promise.resolve(null),
+      ]);
 
       renderCard(
         ctx,
@@ -89,7 +100,7 @@ function MyCardRow({ initial }: { initial: MyCardItem }) {
           linkedinHandle: extractLinkedinHandle(card.linkedinUrl),
           verifyId: card.verifyId,
         },
-        { qrCanvas },
+        { backgroundImage, qrCanvas },
       );
 
       const blob = await canvasToPngBlob(canvas);

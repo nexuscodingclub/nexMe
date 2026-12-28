@@ -46,3 +46,17 @@ export async function incrementRateLimit(
 
   return row.count;
 }
+
+/** Deletes expired rate-limit window rows older than 24 hours. */
+export async function pruneOldRateLimits(
+  now: Date = new Date(),
+): Promise<number> {
+  const db = getDb();
+  const cutoff = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const result = await db.rateLimit.deleteMany({
+    where: {
+      windowStart: { lt: cutoff },
+    },
+  });
+  return result.count;
+}
